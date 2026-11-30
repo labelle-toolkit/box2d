@@ -64,10 +64,11 @@ pub fn build(b: *std.Build) void {
     b.installArtifact(box2d_lib);
 
     // Samples application is disabled in this fork because its lazy
-    // dependencies (glfw, imgui, enkiTS) are not yet compatible with
-    // Zig 0.16. The library itself builds cleanly on 0.16.
-    const testing = b.option(bool, "test", "Enable test applications (examples, benchmarks) — currently disabled on 0.16") orelse false;
+    // dependencies (glfw, imgui, enkiTS) were dropped in the Zig 0.16
+    // migration and have not been restored. The library itself builds
+    // cleanly on Zig 0.17.
+    const testing = b.option(bool, "test", "Enable test applications (examples, benchmarks) — currently disabled in this fork") orelse false;
     if (testing) {
-        @panic("samples build is disabled on Zig 0.16 in this fork");
+        @panic("samples build is disabled in this fork");
     }
 }
