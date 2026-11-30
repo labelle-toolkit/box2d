@@ -25,8 +25,23 @@ pub fn build(b: *std.Build) void {
     const exe = b.addExecutable(.{
         // ...
     });
-    exe.addIncludePath(box2d.path("."));
-    exe.linkLibrary(box2d.artifact("box2d"));
+    const box2d_lib = box2d.artifact("box2d");
+    exe.root_module.linkLibrary(box2d_lib);
+
+    // Zig 0.17 removed `@cImport`: translate `box2d/box2d.h` with the
+    // translate-c package (https://codeberg.org/ziglang/translate-c) and
+    // import the resulting module. The headers are the ones the library
+    // installs.
+    const headers = box2d_lib.getEmittedIncludeTree();
+    const Translator = @import("translate_c").Translator;
+    const box2d_c: Translator = .init(b.dependency("translate_c", .{}), .{
+        .name = "box2d_c",
+        .c_source_file = headers.path(b, "box2d/box2d.h"),
+        .target = target,
+        .optimize = optimize,
+    });
+    box2d_c.addIncludePath(headers);
+    exe.root_module.addImport("box2d_c", box2d_c.mod);
 
     // ...
 }
@@ -35,12 +50,10 @@ pub fn build(b: *std.Build) void {
 Import and use the C library:
 
 ```zig
-const c = @cImport({
-    @cInclude("box2d/box2d.h");
-});
+const c = @import("box2d_c");
 
 pub fn main() void {
-    const world_def = c.b2DefaultWorldDef();
+    var world_def = c.b2DefaultWorldDef();
     const world = c.b2CreateWorld(&world_def);
     // ...
 }
