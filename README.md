@@ -10,6 +10,14 @@ Add the dependency to your build.zig.zon:
 zig fetch --save git+https://github.com/allyourcodebase/box2d#main
 ```
 
+Zig 0.17 removed `@cImport`, so the build example below also needs the
+[translate-c](https://codeberg.org/ziglang/translate-c) package (the `zig-0.17.x`
+branch) in your build.zig.zon:
+
+```shell
+zig fetch --save "git+https://codeberg.org/ziglang/translate-c?ref=zig-0.17.x#cfac21f3199b2b02ce3fd7db652aa456421fe4ab"
+```
+
 Use the dependency in your build.zig:
 
 ```zig
